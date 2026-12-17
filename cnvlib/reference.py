@@ -49,7 +49,7 @@ def do_reference(target_fnames, antitarget_fnames=None, fa_fname=None,
                     sexes[sid] = a_is_xx
     else:
         # In this case the gender of the samples is provided and won't be inferred
-        logging.info(f'Provided sample sex is {"female" if female_samples else "male"}. ')
+        logging.info('Provided sample sex is %s. ', 'female' if female_samples else 'male')
         sexes = dict()
         for fname in target_fnames:
             sexes[read_cna(fname).sample_id] = female_samples
