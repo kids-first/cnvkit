@@ -1,6 +1,9 @@
 ======
 CNVkit
 ======
+This is the Kids First fork of the original work.
+Since we use release v0.9.3 in production, we have added the `--sample-sex` flag to `batch` to override instances of incorrect sex inference.
+
 
 A command-line toolkit and Python library for detecting copy number variants
 and alterations genome-wide from high-throughput sequencing.
