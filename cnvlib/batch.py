@@ -140,7 +140,7 @@ def batch_make_reference(normal_bams, target_bed, antitarget_bed,
         target_fnames = [tf.result() for tf in tgt_futures]
         antitarget_fnames = [af.result() for af in anti_futures]
         # Build reference from *.cnn
-        bool_sex = sample_sex if sample_sex is None else sample_sex == "x"
+        bool_sex = None if sample_sex is None else sample_sex.lower() in ("f", "x", "female")
         ref_arr = reference.do_reference(target_fnames, antitarget_fnames,
                                          fasta, male_reference, bool_sex,
                                          do_gc=True,
