@@ -16,7 +16,7 @@ def batch_make_reference(normal_bams, target_bed, antitarget_bed,
                          male_reference, fasta, annotate, short_names,
                          target_avg_size, access_bed, antitarget_avg_size,
                          antitarget_min_size, output_reference, output_dir,
-                         processes, by_count, method):
+                         processes, by_count, method, sample_sex):
     """Build the CN reference from normal samples, targets and antitargets."""
     if method in ("wgs", "amplicon"):
         if antitarget_bed:
@@ -140,8 +140,9 @@ def batch_make_reference(normal_bams, target_bed, antitarget_bed,
         target_fnames = [tf.result() for tf in tgt_futures]
         antitarget_fnames = [af.result() for af in anti_futures]
         # Build reference from *.cnn
+        bool_sex = None if sample_sex is None else sample_sex.lower() in ("f", "x", "female")
         ref_arr = reference.do_reference(target_fnames, antitarget_fnames,
-                                         fasta, male_reference, None,
+                                         fasta, male_reference, bool_sex,
                                          do_gc=True,
                                          do_edge=(method == "hybrid"),
                                          do_rmask=True)
@@ -161,7 +162,7 @@ def batch_write_coverage(bed_fname, bam_fname, out_fname, by_count, processes):
 
 def batch_run_sample(bam_fname, target_bed, antitarget_bed, ref_fname,
                      output_dir, male_reference, plot_scatter, plot_diagram,
-                     rlibpath, by_count, skip_low, method, processes):
+                     rlibpath, by_count, skip_low, method, processes, sample_sex):
     """Run the pipeline on one BAM file."""
     # ENH - return probes, segments (cnarr, segarr)
     logging.info("Running the CNVkit pipeline on %s ...", bam_fname)
@@ -197,7 +198,7 @@ def batch_run_sample(bam_fname, target_bed, antitarget_bed, ref_fname,
         logging.info("Wrote %s-scatter.pdf", sample_pfx)
 
     if plot_diagram:
-        is_xx = cnarr.guess_xx(male_reference)
+        is_xx = sample_sex.lower() not in ['y', 'm', 'male'] if sample_sex else cnarr.guess_xx(male_reference)
         outfname = sample_pfx + '-diagram.pdf'
         diagram.create_diagram(cnarr.shift_xx(male_reference, is_xx),
                                segments.shift_xx(male_reference, is_xx),

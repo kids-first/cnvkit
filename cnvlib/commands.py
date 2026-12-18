@@ -104,7 +104,7 @@ def _cmd_batch(args):
             args.fasta, args.annotate, args.short_names, args.target_avg_size,
             args.access, args.antitarget_avg_size, args.antitarget_min_size,
             args.output_reference, args.output_dir, args.processes,
-            args.count_reads, args.method)
+            args.count_reads, args.method, args.sample_sex)
     elif args.targets is None and args.antitargets is None:
         # Extract (anti)target BEDs from the given, existing CN reference
         ref_arr = read_cna(args.reference)
@@ -131,7 +131,7 @@ def _cmd_batch(args):
                             bam, args.targets, args.antitargets, args.reference,
                             args.output_dir, args.male_reference, args.scatter,
                             args.diagram, args.rlibpath, args.count_reads,
-                            args.drop_low_coverage, args.method, procs_per_bam)
+                            args.drop_low_coverage, args.method, procs_per_bam, args.sample_sex)
     else:
         logging.info("No tumor/test samples (but %d normal/control samples) "
                      "specified on the command line.",
@@ -202,7 +202,10 @@ P_batch_newref.add_argument('--output-reference', metavar="FILENAME",
                 file to the given path. Otherwise, \"reference.cnn\" will be
                 created in the current directory or specified output directory.)
                 """)
-
+P_batch_newref.add_argument('-x', '--sample-sex', dest='sample_sex',
+        choices=('m', 'y', 'male', 'Male', 'f', 'x', 'female', 'Female'),
+        help="""Specify the sample's chromosomal sex as male or female.
+                (Otherwise guessed from X and Y coverage).""")
 P_batch_oldref = P_batch.add_argument_group("To reuse an existing reference")
 P_batch_oldref.add_argument('-r', '--reference', #required=True,
         help="Copy number reference file (.cnn).")
